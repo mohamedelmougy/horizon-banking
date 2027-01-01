@@ -1,6 +1,6 @@
 import React from "react";
 import AnimatedCounter from "./AnimatedCounter";
-import DoughnutChart from "./DoughnutChart ";
+import DoughnutChart from "./DoughnutChart";
 
 const TotalBalanceBox = ({
   accounts,

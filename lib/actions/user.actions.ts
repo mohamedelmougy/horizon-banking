@@ -115,7 +115,7 @@ export async function getLoggedInUser() {
     const user = await getUserInfo({ userId: result.$id });
 
     return parseStringify(user);
-  } catch (error) {
+  } catch {
     return null;
   }
 }
@@ -127,7 +127,7 @@ export const logoutAccount = async () => {
     (await cookies()).delete("appwrite-session");
 
     await account.deleteSession("current");
-  } catch (error) {
+  } catch {
     return null;
   }
 };
