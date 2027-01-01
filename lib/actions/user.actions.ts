@@ -45,7 +45,7 @@ export const signIn = async ({ email, password }: signInProps) => {
       path: "/",
       httpOnly: true,
       sameSite: "strict",
-      secure: true,
+      secure: process.env.NODE_ENV === "production",
     });
 
     const user = await getUserInfo({ userId: session.userId });
@@ -98,7 +98,7 @@ export const signUp = async ({ password, ...userData }: SignUpParams) => {
       path: "/",
       httpOnly: true,
       sameSite: "strict",
-      secure: true,
+      secure: process.env.NODE_ENV === "production",
     });
 
     return parseStringify(newUser);
@@ -115,7 +115,7 @@ export async function getLoggedInUser() {
     const user = await getUserInfo({ userId: result.$id });
 
     return parseStringify(user);
-  } catch (error) {
+  } catch {
     return null;
   }
 }
@@ -127,7 +127,7 @@ export const logoutAccount = async () => {
     (await cookies()).delete("appwrite-session");
 
     await account.deleteSession("current");
-  } catch (error) {
+  } catch {
     return null;
   }
 };

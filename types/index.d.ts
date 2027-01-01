@@ -226,7 +226,7 @@ declare interface SiderbarProps {
 
 declare interface RecentTransactionsProps {
   accounts: Account[];
-  transactions: Transaction[];
+  transactionsByAccount?: Record<string, Transaction[]>;
   appwriteItemId: string;
   page: number;
 }
