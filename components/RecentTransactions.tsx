@@ -7,19 +7,11 @@ import { Pagination } from "./Pagination";
 
 const RecentTransactions = ({
   accounts,
-  transactions = [],
+  transactionsByAccount = {},
   appwriteItemId,
   page,
 }: RecentTransactionsProps) => {
   const rowsPerPage = 10;
-  const totalPages = Math.ceil(transactions.length / rowsPerPage);
-  const indexOfLastTransaction = page * rowsPerPage;
-  const indexOfFirstTransaction = indexOfLastTransaction - rowsPerPage;
-
-  const currentTransactions = transactions.slice(
-    indexOfFirstTransaction,
-    indexOfLastTransaction
-  );
 
   return (
     <section className="recent-transactions">
@@ -45,26 +37,37 @@ const RecentTransactions = ({
             </TabsTrigger>
           ))}
         </TabsList>
-        {accounts.map((account: Account) => (
-          <TabsContent
-            value={account.appwriteItemId}
-            key={account.id}
-            className="space-y-4"
-          >
-            <BankInfo
-              account={account}
-              appwriteItemId={appwriteItemId}
-              type="full"
-            />
+        {accounts.map((account: Account) => {
+          const transactions = transactionsByAccount[account.appwriteItemId] ?? [];
+          const totalPages = Math.ceil(transactions.length / rowsPerPage);
+          const indexOfLastTransaction = page * rowsPerPage;
+          const indexOfFirstTransaction = indexOfLastTransaction - rowsPerPage;
+          const currentTransactions = transactions.slice(
+            indexOfFirstTransaction,
+            indexOfLastTransaction
+          );
 
-            <TransactionsTable transactions={currentTransactions} />
-            {totalPages > 1 && (
-              <div className="my-4 w-full">
-                <Pagination totalPages={totalPages} page={page} />
-              </div>
-            )}
-          </TabsContent>
-        ))}
+          return (
+            <TabsContent
+              value={account.appwriteItemId}
+              key={account.id}
+              className="space-y-4"
+            >
+              <BankInfo
+                account={account}
+                appwriteItemId={appwriteItemId}
+                type="full"
+              />
+
+              <TransactionsTable transactions={currentTransactions} />
+              {totalPages > 1 && (
+                <div className="my-4 w-full">
+                  <Pagination totalPages={totalPages} page={page} />
+                </div>
+              )}
+            </TabsContent>
+          );
+        })}
       </Tabs>
     </section>
   );

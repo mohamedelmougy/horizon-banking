@@ -8,7 +8,7 @@ import { getLoggedInUser } from "@/lib/actions/user.actions";
 const Home = async ({ searchParams: { id, page } }: SearchParamProps) => {
   const currentPage = Number(page as string) || 1;
   const loggedIn = await getLoggedInUser();
-  const userId = loggedIn["$id"]
+  const userId = loggedIn["$id"];
   const accounts = await getAccounts({ userId });
 
   if (!accounts) return;
@@ -16,7 +16,28 @@ const Home = async ({ searchParams: { id, page } }: SearchParamProps) => {
   const accountsData = accounts?.data;
   const appwriteItemId = (id as string) || accountsData[0]?.appwriteItemId;
 
-  const account = await getAccount({ appwriteItemId });
+  // Fetch full account details (including transactions) for every linked bank
+  // so each tab in RecentTransactions can render its own transactions.
+  const accountDetails = await Promise.all(
+    (accountsData ?? []).map((account: Account) =>
+      getAccount({ appwriteItemId: account.appwriteItemId })
+    )
+  );
+
+  const transactionsByAccount = (accountsData ?? []).reduce(
+    (acc: Record<string, Transaction[]>, account: Account, index: number) => {
+      acc[account.appwriteItemId] =
+        accountDetails[index]?.transactions ?? [];
+      return acc;
+    },
+    {}
+  );
+
+  const selectedIndex = (accountsData ?? []).findIndex(
+    (account: Account) => account.appwriteItemId === appwriteItemId
+  );
+  const selectedTransactions =
+    (selectedIndex >= 0 ? accountDetails[selectedIndex]?.transactions : []) ?? [];
 
   return (
     <section className="home">
@@ -36,14 +57,14 @@ const Home = async ({ searchParams: { id, page } }: SearchParamProps) => {
         </header>
         <RecentTransactions
           accounts={accountsData}
-          transactions={account?.transactions}
+          transactionsByAccount={transactionsByAccount}
           appwriteItemId={appwriteItemId}
           page={currentPage}
         />
       </div>
       <RightSidebar
         user={loggedIn}
-        transactions={account?.transactions}
+        transactions={selectedTransactions}
         banks={accountsData?.slice(0, 2)}
       />
     </section>
