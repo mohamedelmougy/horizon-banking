@@ -9,11 +9,11 @@ import { authFormSchema } from "@/lib/utils";
 import { Control, FieldPath } from "react-hook-form";
 import { z } from "zod";
 
- const formSchema = authFormSchema("sign-up")
+type FormSchema = z.infer<ReturnType<typeof authFormSchema>>;
 
 interface CustomInputProps {
-  control: Control<z.infer<typeof formSchema>>;
-  name: FieldPath<z.infer<typeof formSchema>>;
+  control: Control<FormSchema>;
+  name: FieldPath<FormSchema>;
   placeholder: string;
   label: string;
   type: "text" | "password" | "date"  
